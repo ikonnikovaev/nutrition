@@ -19,6 +19,8 @@ class Config:
 
     # last two stages + head
     IMAGE_MODEL_UNFREEZE = r"^blocks\.[56]|^conv_head|^bn2"
+
+    USE_MASS = 1
     
 
     # =========================
@@ -42,7 +44,7 @@ class Config:
     # Training
     # =========================
     BATCH_SIZE = 16
-    EPOCHS = 30
+    EPOCHS = 40
 
     # Separate learning rates
     TEXT_LR = 1e-5

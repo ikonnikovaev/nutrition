@@ -32,6 +32,8 @@ class MultimodalModel(nn.Module):
     def __init__(self, config):
         super().__init__()
 
+        self.config = config
+
         self.text_model = AutoModel.from_pretrained(
             config.TEXT_MODEL_NAME
         )
@@ -56,7 +58,7 @@ class MultimodalModel(nn.Module):
         # Regression head
         self.regressor = nn.Sequential(
             # nn.Linear(config.HIDDEN_DIM * 2, config.HIDDEN_DIM),
-            nn.Linear(config.HIDDEN_DIM * 2 + 1, config.HIDDEN_DIM),  # mass as a feature
+            nn.Linear(config.HIDDEN_DIM * 2 + config.USE_MASS, config.HIDDEN_DIM),  # mass as a feature
             nn.LayerNorm(config.HIDDEN_DIM),
             nn.ReLU(),
             nn.Dropout(config.DROPOUT),
@@ -85,7 +87,10 @@ class MultimodalModel(nn.Module):
         image_emb = self.image_proj(image_features)
 
         # Concatenate modalities, also add mass
-        fused_emb = torch.cat([text_emb, image_emb, torch.log(mass).unsqueeze(1)], dim=1)
+        if self.config.USE_MASS == 1:
+            fused_emb = torch.cat([text_emb, image_emb, torch.log(mass).unsqueeze(1)], dim=1)
+        else:
+            fused_emb = torch.cat([text_emb, image_emb], dim=1)
 
         prediction = self.regressor(fused_emb)
 
@@ -220,12 +225,15 @@ def train(config, train_df, val_df):
                 "input_ids": batch["input_ids"].to(DEVICE),
                 "attention_mask": batch["attention_mask"].to(DEVICE),
                 "image": batch["image"].to(DEVICE),
-                "mass": batch["mass"].to(DEVICE)
+                # "mass": batch["mass"].to(DEVICE)
             }
 
             labels = batch["label"].to(DEVICE)
             mass = batch["mass"].to(DEVICE)
             true_calories = batch["calories"].to(DEVICE)
+
+            if config.USE_MASS:
+                inputs["mass"] = mass
 
             # Forward
             
@@ -329,7 +337,7 @@ def train(config, train_df, val_df):
 
 
 
-def validate(model, val_loader, device):
+def validate(model, config, val_loader, device):
     model.eval()
 
     total_density_error = 0.0
@@ -343,12 +351,14 @@ def validate(model, val_loader, device):
                 "input_ids": batch["input_ids"].to(device),
                 "attention_mask": batch["attention_mask"].to(device),
                 "image": batch["image"].to(device),
-                "mass": batch["mass"].to(device)
+                # "mass": batch["mass"].to(device)
             }
 
             labels = batch["label"].to(device)
             mass = batch["mass"].to(device)
             true_calories = batch["calories"].to(device)
+            if config.USE_MASS:
+                inputs["mass"] = mass
 
             # Predict kcal/100 g
             predictions = model(**inputs)
