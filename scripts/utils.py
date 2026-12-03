@@ -169,14 +169,14 @@ def train(config, train_df, val_df):
     train_dataset = DishDataset(
         train_df,
         transforms,
-        img_dir=config.IMG_DIR,
+        config,
         train=True
     )
 
     val_dataset = DishDataset(
         val_df,
         val_transforms,
-        img_dir=config.IMG_DIR,
+        config,
         train=False
     )
 
