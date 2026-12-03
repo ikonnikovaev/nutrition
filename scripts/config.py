@@ -20,7 +20,7 @@ class Config:
     # last two stages + head
     IMAGE_MODEL_UNFREEZE = r"^blocks\.[56]|^conv_head|^bn2"
 
-    USE_MASS = 1
+    USE_MASS = 0
     
 
     # =========================

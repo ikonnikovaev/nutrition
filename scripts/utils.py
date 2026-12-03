@@ -87,7 +87,7 @@ class MultimodalModel(nn.Module):
         image_emb = self.image_proj(image_features)
 
         # Concatenate modalities, also add mass
-        if self.config.USE_MASS == 1:
+        if self.config.USE_MASS:
             fused_emb = torch.cat([text_emb, image_emb, torch.log(mass).unsqueeze(1)], dim=1)
         else:
             fused_emb = torch.cat([text_emb, image_emb], dim=1)
