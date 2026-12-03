@@ -71,14 +71,15 @@ def collate_fn(batch, tokenizer, max_length=128):
 
 def get_transforms(config, ds_type="train"):
     cfg = timm.get_pretrained_cfg(config.IMAGE_MODEL_NAME)
-    h, w = cfg.input_size[1], cfg.input_size[2]
+    # h, w = cfg.input_size[1], cfg.input_size[2]
+    h, w = config.IMG_HEIGHT, config.IMG_WIDT
 
     if ds_type == "train":
         return A.Compose([
             A.Resize(h, w),
             A.HorizontalFlip(p=0.5),
             A.VerticalFlip(p=0.5),
-            A.RandomRotate90(p=0.5),
+            # A.RandomRotate90(p=0.5),
             A.ColorJitter(brightness=0.15, contrast=0.15,
                           saturation=0.1, hue=0.0, p=0.5),
             A.Normalize(mean=cfg.mean, std=cfg.std),
