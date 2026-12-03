@@ -74,7 +74,7 @@ class MultimodalModel(nn.Module):
             nn.Softplus()
         )
 
-    def forward(self, input_ids, attention_mask, image, mass):
+    def forward(self, input_ids, attention_mask, image, mass=None):
 
         text_features = self.text_model(
             input_ids=input_ids,
@@ -269,6 +269,7 @@ def train(config, train_df, val_df):
         
         val_metrics = validate(
             model,
+            config,
             val_loader,
             DEVICE
         )

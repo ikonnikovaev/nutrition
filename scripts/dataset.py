@@ -43,7 +43,7 @@ class DishDataset(Dataset):
         image = self.transforms(image=np.array(image))["image"]
 
         return {
-            "label": float(row["target"]),            # kcal per gram
+            "label": float(row["target"]),            # kcal per 100 g
             "mass": float(row["total_mass"]),         # g
             "calories": float(row["total_calories"]), # kcal
             "image": image,
