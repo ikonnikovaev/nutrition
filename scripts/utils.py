@@ -55,7 +55,8 @@ class MultimodalModel(nn.Module):
 
         # Regression head
         self.regressor = nn.Sequential(
-            nn.Linear(config.HIDDEN_DIM * 2, config.HIDDEN_DIM),
+            # nn.Linear(config.HIDDEN_DIM * 2, config.HIDDEN_DIM),
+            nn.Linear(config.HIDDEN_DIM * 2 + 1, config.HIDDEN_DIM),  # mass as a feature
             nn.LayerNorm(config.HIDDEN_DIM),
             nn.ReLU(),
             nn.Dropout(config.DROPOUT),
@@ -83,11 +84,8 @@ class MultimodalModel(nn.Module):
         text_emb = self.text_proj(text_features)
         image_emb = self.image_proj(image_features)
 
-        # Concatenate modalities
-        fused_emb = torch.cat(
-            [text_emb, image_emb],
-            dim=1
-        )
+        # Concatenate modalities, also add mass
+        fused_emb = torch.cat([text_emb, image_emb, torch.log(mass).unsqueeze(1)], dim=1)
 
         prediction = self.regressor(fused_emb)
 
@@ -221,7 +219,8 @@ def train(config, train_df, val_df):
             inputs = {
                 "input_ids": batch["input_ids"].to(DEVICE),
                 "attention_mask": batch["attention_mask"].to(DEVICE),
-                "image": batch["image"].to(DEVICE)
+                "image": batch["image"].to(DEVICE),
+                "mass": batch["mass"].to(DEVICE)
             }
 
             labels = batch["label"].to(DEVICE)
@@ -302,7 +301,7 @@ def train(config, train_df, val_df):
 
             print(
                 f"  -> Best model saved! "
-                f"Val MAE (density): {val_density_mae:.5f}"
+                f"Val MAE (density): {val_density_mae:.5f} | "
                 f"Val MAE (total calories): {val_calories_mae:.5f}"
             )
 
@@ -343,7 +342,8 @@ def validate(model, val_loader, device):
             inputs = {
                 "input_ids": batch["input_ids"].to(device),
                 "attention_mask": batch["attention_mask"].to(device),
-                "image": batch["image"].to(device)
+                "image": batch["image"].to(device),
+                "mass": batch["mass"].to(device)
             }
 
             labels = batch["label"].to(device)
