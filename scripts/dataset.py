@@ -72,7 +72,7 @@ def collate_fn(batch, tokenizer, max_length=128):
 def get_transforms(config, ds_type="train"):
     cfg = timm.get_pretrained_cfg(config.IMAGE_MODEL_NAME)
     # h, w = cfg.input_size[1], cfg.input_size[2]
-    h, w = config.IMG_HEIGHT, config.IMG_WIDT
+    h, w = config.IMG_HEIGHT, config.IMG_WIDTH
 
     if ds_type == "train":
         return A.Compose([

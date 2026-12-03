@@ -215,6 +215,7 @@ def train(config, train_df, val_df):
     for epoch in range(config.EPOCHS):
 
         model.train()
+    
 
         total_loss = 0.0
         total_samples = 0
