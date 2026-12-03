@@ -24,7 +24,7 @@ class Config:
     # =========================
     # Data
     # =========================
-    DATA_DIR = "xdata"
+    DATA_DIR = "/kaggle/input/datasets/fourteenflames/nutrition/data"
     DISH_CSV = "dish.csv"
     INGREDIENTS_CSV = "ingredients.csv"
     IMG_DIR = "images"
