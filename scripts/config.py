@@ -15,10 +15,10 @@ class Config:
         "pooler"
     )
 
-    IMAGE_MODEL_UNFREEZE = r"^blocks\.6|^conv_head|^bn2"
+    # IMAGE_MODEL_UNFREEZE = r"^blocks\.6|^conv_head|^bn2"
 
     # last two stages + head
-    # IMAGE_MODEL_UNFREEZE = r"^blocks\.[56]|^conv_head|^bn2"
+    IMAGE_MODEL_UNFREEZE = r"^blocks\.[56]|^conv_head|^bn2"
     
 
     # =========================
