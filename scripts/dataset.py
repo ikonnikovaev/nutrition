@@ -33,7 +33,7 @@ class DishDataset(Dataset):
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
 
-        ingr = row["ingredients"].split(";")
+        ingr = row["ingredients"].split(", ")
         if self.train:
             random.shuffle(ingr)
         text = ", ".join(ingr)
