@@ -24,9 +24,10 @@ class Config:
     # =========================
     # Data
     # =========================
-    DISH_CSV = "data/dish.csv"
-    INGREDIENTS_CSV = "data/ingredients.csv"
-    IMG_DIR = "data/images"
+    DATA_DIR = "xdata"
+    DISH_CSV = "dish.csv"
+    INGREDIENTS_CSV = "ingredients.csv"
+    IMG_DIR = "images"
 
     VAL_SIZE = 0.15
 

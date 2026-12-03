@@ -16,14 +16,15 @@ from albumentations.pytorch import ToTensorV2
 from functools import partial
 from transformers import AutoTokenizer
 
-
+from scripts.config import Config
 
 class DishDataset(Dataset):
-    def __init__(self, df, transforms, img_dir=os.path.join("data", "images"),
+    def __init__(self, df, transforms, config,
                  train=False):
         self.df = df.reset_index(drop=True)
         self.transforms = transforms
-        self.img_dir = img_dir
+        self.config = config
+        self.img_dir = os.path.join(config.DATA_DIR, config.IMG_DIR)
         self.train = train
 
     def __len__(self):
@@ -63,7 +64,7 @@ def collate_fn(batch, tokenizer, max_length=128):
         "label": to_tensor("label"),
         "mass": to_tensor("mass"),
         "calories": to_tensor("calories"),
-        "image": torch.stack([b["image"] for b in batch]),
+        "image": torch.stack([item["image"] for item in batch]),
         "input_ids": tokenized_input["input_ids"],
         "attention_mask": tokenized_input["attention_mask"],
     }
