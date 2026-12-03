@@ -72,7 +72,7 @@ class MultimodalModel(nn.Module):
             nn.Softplus()
         )
 
-    def forward(self, input_ids, attention_mask, image):
+    def forward(self, input_ids, attention_mask, image, mass):
 
         text_features = self.text_model(
             input_ids=input_ids,
