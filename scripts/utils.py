@@ -225,13 +225,17 @@ def train(config, train_df, val_df):
             }
 
             labels = batch["label"].to(DEVICE)
+            mass = batch["mass"].to(DEVICE)
+            true_calories = batch["calories"].to(DEVICE)
 
             # Forward
+            
             optimizer.zero_grad(set_to_none=True)
 
             predictions = model(**inputs)
+            predicted_calories = predictions * mass / 100
 
-            loss = criterion(predictions, labels)
+            loss = criterion(predicted_calories, true_calories)   # L1 in kcal
 
             # Backward
             loss.backward()
@@ -262,17 +266,17 @@ def train(config, train_df, val_df):
             DEVICE
         )
 
-        val_mae = val_metrics["mae_density"]
+        val_density_mae = val_metrics["mae_density"]
         val_calories_mae = val_metrics["mae_calories"]
+        val_mae = val_calories_mae
 
-        # Scheduler
         scheduler.step(val_mae)
 
         print(
             f"Epoch [{epoch + 1}/{config.EPOCHS}] "
-            f"| Train MAE: {avg_train_loss:.5f} "
-            f"| Val MAE (kcal/g): {val_mae:.5f} "
-            f"| Val MAE (kcal): {val_calories_mae:.2f}"
+            f"| Train MAE (kcal): {avg_train_loss:.2f} "
+            f"| Val MAE (kcal): {val_calories_mae:.2f} "
+            f"| Val MAE (kcal/100g): {val_density_mae:.3f}"
         )
 
         
@@ -298,7 +302,8 @@ def train(config, train_df, val_df):
 
             print(
                 f"  -> Best model saved! "
-                f"Val MAE: {best_val_mae:.5f}"
+                f"Val MAE (density): {best_val_mae:.5f}"
+                f"Val MAE (total calories): {val_calories_mae:.5f}"
             )
 
         else:
@@ -345,11 +350,11 @@ def validate(model, val_loader, device):
             mass = batch["mass"].to(device)
             true_calories = batch["calories"].to(device)
 
-            # Predict kcal/g
+            # Predict kcal/100 g
             predictions = model(**inputs)
 
             # Calculate total calories
-            predicted_calories = predictions * mass
+            predicted_calories = predictions * mass / 100
 
             # Accumulate absolute errors
             total_density_error += (
