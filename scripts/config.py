@@ -42,7 +42,7 @@ class Config:
     # Training
     # =========================
     BATCH_SIZE = 16
-    EPOCHS = 20
+    EPOCHS = 30
 
     # Separate learning rates
     TEXT_LR = 1e-5
