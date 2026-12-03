@@ -301,8 +301,8 @@ def train(config, train_df, val_df):
 
             print(
                 f"  -> Best model saved! "
-                f"Val MAE (density): {val_density_mae:.5f} | "
-                f"Val MAE (total calories): {val_calories_mae:.5f}"
+                f"Val MAE (total calories): {val_calories_mae:.5f} |"
+                f"Val MAE (density): {val_density_mae:.5f}"
             )
 
         else:
